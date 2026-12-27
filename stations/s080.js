@@ -1,0 +1,23 @@
+S({id:80,cat:'sense',
+t:['الكاميرا الحرارية: حجم البكسل الحراري','Thermal camera: the instantaneous field of view'],
+cap:['حجم البكسل الحراري على الأرض مقابل الارتفاع.','Thermal pixel size on the ground against altitude.'],
+idea:['الكاميرا الحرارية دقتها أقل بكثير من الكاميرا العادية. {IFOV} يقول ما يغطيه بكسل واحد، ولأن الأجسام الساخنة صغيرة تحتاج الاقتراب أكثر لتسجيلها.','A thermal camera resolves far less than a visible one. Its IFOV says what one pixel covers, and because hot targets are small you must fly closer to record them.'],
+plain:["الكاميرا الحرارية بتشوف الحرارة مش الضوء، ودقتها أقل بكتير من الكاميرا العادية. السبب إن حساسها بيشتغل بطول موجي أطول، وعناصره أكبر، فكل بكسل بيغطي مساحة أكبر على الأرض. الرقم اللي بيوصف ده اسمه IFOV، ومعناه الزاوية اللي بيشوفها بكسل واحد. ولما تضربه في الارتفاع، تطلع المساحة على الأرض. تخيل إنك بتشوف العالم من خلال شبكة مربعات كبيرة: التفاصيل الصغيرة بتختفي جوه المربع، وكل ما تبعد، المربع يكبر.\n\n«عنصر الكشف» هو حجم البكسل في الحساس الحراري، وبيبقى حوالي {17} ميكرومتر، وهو أكبر بكتير من بكسل الكاميرا العادية. و«IFOV» هي الزاوية بالميليراديان، والمساحة على الأرض = {IFOV × الارتفاع}.\n\nعلى الشاشة الارتفاع {40} متر، وعنصر الكشف {17} ميكرومتر، والبعد البؤري {9} مليمتر. IFOV = {17 ÷ 9} = {1.89} ميليراديان، والمساحة على الأرض = {75.6} مليمتر، أي حوالي {7.6} سنتيمتر. والحالة {1} لأن الرقم أقل من {150} مليمتر. جرّب ترفع الارتفاع لـ {100}: البكسل يغطي {189} مليمتر، والحالة تنقلب لـ {0}.\n\nالفايدة خارج الدرس إن الرقم ده هو اللي بيحدد ارتفاع الطيران في مهام البحث والإنقاذ: شخص واقف في حقل مش هيبان لو البكسل الحراري أكبر منه. وعشان كده مهام البحث بتطير واطي، وبتحتاج بطاريات أكتر ووقت أطول، لأن اللي بيدور عليه صغير."," A thermal camera sees heat, not light, and its resolution is far lower than an ordinary camera. Its sensor works at longer wavelengths with larger elements, so each pixel covers more ground. The number describing this is IFOV, the angle one pixel sees. Multiply it by altitude and you get the ground size. Picture seeing the world through a grid of large squares: small details vanish inside the square, and the further you are the bigger the square.\n\nDetector pitch is the pixel size in the thermal sensor, around 17 micrometres, far larger than in a visible camera. IFOV is the angle in milliradians, and the ground size is IFOV times altitude.\n\nOn the screen altitude is 40 metres, detector pitch 17 micrometres and focal length 9 millimetres. IFOV is 17 divided by 9, which is 1.89 milliradians, and the ground size is 75.6 millimetres, about 7.6 centimetres. The state is 1 because that is under 150 millimetres. Raise the altitude to 100 and each pixel covers 189 millimetres and the state flips to 0.\n\nWhy it matters outside the classroom: this sets the flying height for search and rescue. A person standing in a field is invisible if the thermal pixel is bigger than they are. That is why search missions fly low and need more batteries and more time, because what they are looking for is small."],
+eq:'IFOV = p / f   [mrad]\nGSD_th = IFOV · H',
+legend:'p detector pitch [µm] · f focal length [mm] · H altitude [m]',
+params:[{k:'H',l:['الارتفاع','Altitude'],u:'m',min:5,max:150,step:1,def:40},
+        {k:'p',l:['حجم عنصر الكشف','Detector pitch'],u:'µm',min:10,max:25,step:1,def:17},
+        {k:'f',l:['البعد البؤري','Focal length'],u:'mm',min:4,max:25,step:1,def:9}],
+calc:function(p){var ifov=p.p/p.f, gsd=ifov*p.H/1000*1000;
+  return {ifov:ifov,gsd:gsd,cm:gsd/10,ok:gsd<150?1:0};},
+tiles:[{k:'ifov',l:['IFOV','IFOV'],u:'mrad',d:2},{k:'gsd',l:['البكسل الحراري على الأرض','Thermal ground pixel'],u:'mm',d:0},
+       {k:'cm',l:['بالسنتيمتر','In centimetres'],u:'cm',d:1},{k:'ok',l:['الحالة','State'],u:'',d:0,fmt:'text'}],
+draw:function(g,p,r){
+  g.clear();
+  g.plot(function(H){return p.p/p.f*H/1000*1000;},5,150,null,null,
+    {xl:['الارتفاع (متر)','altitude (m)'],yl:['البكسل الحراري (مم)','thermal pixel (mm)'],mark:p.H,mlabel:r.gsd.toFixed(0)+' mm',color:g.c.warm,fill:'rgba(246,173,85,.10)',y0fix:0,
+     marks:[{y:100,color:g.c.red,label:g.t(['حد التعرف على شخص','person detection limit']),dy:-8}]});
+},
+take:['على {40} مترًا بكاميرا {17} ميكرومتر و{9} مليمتر، البكسل الحراري {76} مليمترًا. لرؤية شخص بحجم كافٍ تحتاج الطيران أقل من {50} مترًا.','At 40 m with a 17 µm detector and a 9 mm lens the thermal pixel is 76 mm. Seeing a person clearly needs flying below about 50 m.'],
+simp:['البكسل يغطي مربعًا متساويًا في كل الاتجاهات، ولا حساب لانتشار الحرارة في الجسم ولا لتباين الحرارة.','A square pixel footprint, ignoring heat spreading in the target and thermal contrast.'],
+src:'IFOV and thermal GSD relations from thermal imaging texts (FLIR technical notes); detector pitch values from common 640x512 thermal cores.'});

@@ -1,0 +1,24 @@
+S({id:78,cat:'sense',
+t:['الليدار: النقاط في الثانية والتغطية','LiDAR: points per second and coverage'],
+cap:['كثافة النقاط على الأرض مقابل الارتفاع والسرعة.','Point density on the ground against altitude and speed.'],
+idea:['الليدار يقيس المسافة بزمن طيران الضوء، فيعطي نقاطًا كثيرة في الثانية. كثافة النقاط على الأرض تتناسب مع معدل النقاط وتنقص مع مربع الارتفاع وزيادة السرعة.','LiDAR measures distance by time of flight and produces many points per second. Ground density scales with point rate and falls with altitude squared and speed.'],
+plain:["الليدار مش بيعتمد على الضوء العادي، هو بيطلق نبضة ليزر ويقيس الزمن لحد ما ترجع، ويحول الزمن لمسافة. بيعمل ده ملايين المرات، فبيطلع سحابة نقاط ثلاثية الأبعاد. الكثافة على الأرض هي اللي بتحدد التفاصيل اللي هتشوفها: كل ما النقاط أكتر في المتر المربع، الشكل بيبقى أوضح. والكثافة بتقل مع الارتفاع ومع السرعة. تخيل إنك بترش ملح على سطحة: نفس كمية الملح لو رششتها على مساحة أكبر، التغطية تبقى أقل.\n\n«معدل النقاط» هو عدد النقاط في الثانية. و«زاوية المسح» بتحدد عرض الشريط اللي الليدار بيغطيه، وبيتحدد من الارتفاع. والكثافة = {معدل النقاط ÷ (السرعة × عرض الشريط)}.\n\nعلى الشاشة معدل {300} ألف نقطة في الثانية، والارتفاع {50} متر، وزاوية {60} درجة، والسرعة {8} متر في الثانية. عرض الشريط = {2 × 50 × ظا 30} = {57.7} متر. الكثافة = {300000 ÷ (8 × 57.7)} = {650} نقطة لكل متر مربع، والحالة {1} لأنها فوق {50}. جرّب ترفع السرعة لـ {15}: الكثافة تنزل لحوالي {347}.\n\nالفايدة خارج الدرس إن الرقم ده هو اللي بيفرق بين نموذج تضاريس وبين مسح دقيق للكابلات والأسلاك. وكل ما تحتاج تفاصيل أدق، بتطير أبطأ وأوطى، وده معناه مساحة أقل في الرحلة. عشان كده مهام الليدار بتتصمم حوالين الكثافة المطلوبة مش حوالى المساحة."," LiDAR does not rely on ordinary light. It fires a laser pulse, times how long the return takes, and converts that time into distance. It does this millions of times, producing a three-dimensional cloud of points. Density on the ground decides the detail you get: more points per square metre means a clearer shape. Density falls with altitude and with speed. Picture sprinkling salt on a tray: the same amount spread over a larger area covers less.\n\nPoint rate is the number of points per second. Scan angle sets the swath the LiDAR covers, which follows from altitude. Density is point rate divided by speed times swath width.\n\nOn the screen the rate is 300 thousand points per second, altitude 50 metres, scan angle 60 degrees and speed 8 metres per second. Swath width is 2 times 50 times the tangent of 30, which is 57.7 metres. Density is 300000 divided by 8 times 57.7, which is 650 points per square metre, and the state is 1 because it is above 50. Raise speed to 15 and density falls to about 347.\n\nWhy it matters outside the classroom: this is the difference between a terrain model and a detailed survey of cables and wires. The finer the detail you need, the slower and lower you fly, which means less area per flight. That is why LiDAR missions are designed around a required density rather than around area."],
+eq:'density = rate / (V · w)',
+legend:'rate points/s · w swath width [m] · V speed [m/s]',
+params:[{k:'rate',l:['معدل النقاط','Point rate'],u:'kpts/s',min:50,max:1200,step:50,def:300},
+        {k:'H',l:['الارتفاع','Altitude'],u:'m',min:10,max:150,step:5,def:50},
+        {k:'fov',l:['زاوية المسح','Scan angle'],u:'°',min:20,max:90,step:5,def:60},
+        {k:'V',l:['السرعة','Speed'],u:'m/s',min:2,max:20,step:0.5,def:8}],
+calc:function(p){var w=2*p.H*Math.tan(p.fov*Math.PI/360), d=p.rate*1000/(p.V*w);
+  return {w:w,d:d,perM2:d,ok:d>50?1:0,total:p.rate*1000};},
+tiles:[{k:'w',l:['عرض المسح','Swath width'],u:'m',d:1},{k:'d',l:['كثافة النقاط','Point density'],u:'pts/m²',d:1},
+       {k:'total',l:['معدل النقاط في الثانية','Points per second'],u:'pts/s',d:0},{k:'ok',l:['الحالة','State'],u:'',d:0,fmt:'text'}],
+draw:function(g,p,r){
+  g.clear();
+  g.plot(function(H){var w=2*H*Math.tan(p.fov*Math.PI/360);return p.rate*1000/(p.V*w);},10,150,null,null,
+    {xl:['الارتفاع (متر)','altitude (m)'],yl:['كثافة النقاط (نقطة/م²)','density (pts/m²)'],mark:p.H,mlabel:r.d.toFixed(0),color:g.c.blue,fill:'rgba(99,179,237,.10)',y0fix:0,
+     marks:[{y:50,color:g.c.warm,label:g.t(['حد 50','50 limit']),dy:-8}]});
+},
+take:['بمعدل {300} ألف نقطة في الثانية على {50} مترًا وسرعة {8} م/ث، الكثافة نحو {650} نقطة لكل متر مربع، وهي كافية لنموذج تضاريس لا لتفاصيل كابلات.','At 300 thousand points per second from 50 m at 8 m/s the density is about 650 points per square metre, enough for terrain but not for cables.'],
+simp:['نمط مسح منتظم بلا تداخل بين الخطوط، ولا حساب لعدد الانعكاسات ولا لزاوية السقوط.','A uniform scan pattern with no line overlap, ignoring multiple returns and incidence angle.'],
+src:'LiDAR point density relation from airborne laser scanning texts; point rates for current UAV LiDAR units from manufacturer datasheets.'});

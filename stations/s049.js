@@ -1,0 +1,26 @@
+S({id:49,cat:'control',
+t:['عزم القصور والتسارع الزاوي','Moment of inertia and angular acceleration'],
+cap:['عزم القصور مقابل الكتلة والامتداد، والتسارع الناتج عن فرق دفع.','Moment of inertia against mass and span, and the acceleration from a thrust difference.'],
+idea:['الطائرة الكبيرة لا تدور بسرعة الطائرة الصغيرة حتى لو كان الدفع متساويًا، لأن كتلتها أبعد عن المحور. عزم القصور يساوي الكتلة مضروبة في مربع نصف قطر الدوران.','A large craft does not rotate as fast as a small one even with the same thrust, because its mass sits further from the axis. Inertia is mass times the square of the radius of gyration.'],
+plain:["الطيارة الكبيرة مش بتلف بسرعة الصغيرة، حتى لو فرق الدفع بين المراوح هو نفسه. السبب إن عزم القصور بيعتمد على الكتلة وعلى قد إيه الكتلة بعيدة عن محور الدوران. كل ما الكتلة تبعد عن المحور، اللف يبقى أصعب، والعلاقة مع مربع المسافة، يعني بعد الضعف يعني صعوبة أربع أضعاف. تخيل إنك بتلف مفتاح: المفتاح الطويل بيلف الصامولة بقوة أكبر، بس لفه هو نفسه بياخد وقت أكتر، لأن كتلته موزعة على مسافة أطول.\n\n«عزم القصور» هو مقاومة الجسم للدوران، ووحدته كيلوجرام·متر مربع. و«نصف قطر الدوران» هو متوسط بعد الكتلة عن المحور، وبيتقاس تقريبًا كنسبة من طول الذراع. و«التسارع الزاوي» هو معدل زيادة سرعة اللف.\n\nعلى الشاشة الكتلة {2} كجم والذراع {0.18} متر، فنصف قطر الدوران {0.135} متر، وعزم القصور = {2 × 0.135²} = {0.0365} كيلوجرام·متر مربع. وفرق الدفع {3} نيوتن بيدي عزم {0.54} نيوتن·متر، فالتسارع الزاوي = {0.54 ÷ 0.0365} = {14.8} راديان في الثانية تربيع، أي {848} درجة في الثانية تربيع. جرّب تزوّد الذراع لـ {0.36}: عزم القصور يتضاعف أربع مرات، والتسارع ينزل للربع.\n\nالفايدة خارج الدرس إن الرقم ده هو اللي بيفسر ليه الدرونات الكبيرة بتحس «بتقيل» في اللف، وليه محتاجة موتورات أقوى للتحكم مش للدفع بس. ولو بتبني طيارة أكبر، اعرف إن كل سنتيمتر في الذراع بيتحول لتكلفة في التحكم، مش مكسب في الاستقرار بس."," A large aircraft does not rotate like a small one, even with the same thrust difference between rotors. The reason is that inertia depends on mass and on how far that mass sits from the axis of rotation. The further out the mass, the harder the rotation, and the relationship goes with the square of the distance, so twice the distance means four times the difficulty. Picture turning a wrench: a long wrench turns the nut with more force, but the wrench itself takes longer to swing, because its mass is spread further out.\n\nMoment of inertia is a body's resistance to rotation, in kilogram metres squared. Radius of gyration is the average distance of the mass from the axis, taken here as a fraction of arm length. Angular acceleration is how fast the spin rate builds.\n\nOn the screen mass is 2 kg and the arm is 0.18 metres, so the radius of gyration is 0.135 metres and inertia is 2 times 0.135 squared, about 0.0365 kilogram metres squared. A 3 newton thrust difference gives 0.54 newton metres of torque, so angular acceleration is 0.54 divided by 0.0365, about 14.8 radians per second squared, or 848 degrees per second squared. Double the arm to 0.36 and inertia rises four times while acceleration falls to a quarter.\n\nWhy it matters outside the classroom: this explains why big drones feel heavy to turn, and why they need stronger motors for control, not only for lift. If you scale an aircraft up, know that every centimetre of arm is a cost in control, not only a gain in stability."],
+eq:'I = m · k²\nα = τ / I = ΔT · L / I',
+legend:'k radius of gyration [m] · L arm length [m] · ΔT thrust difference [N]',
+params:[{k:'m',l:['الكتلة','Mass'],u:'kg',min:0.3,max:20,step:0.1,def:2.0},
+        {k:'L',l:['طول الذراع','Arm length'],u:'m',min:0.1,max:0.6,step:0.01,def:0.18,d:2},
+        {k:'dT',l:['فرق الدفع','Thrust difference'],u:'N',min:0.5,max:10,step:0.5,def:3,d:1}],
+calc:function(p){var k=p.L*0.75,I=p.m*k*k,tau=p.dT*p.L;
+  return {I:I,tau:tau,alpha:tau/I,w05:tau/I*0.05,deg:tau/I*180/Math.PI};},
+tiles:[{k:'I',l:['عزم القصور','Moment of inertia'],u:'kg·m²',d:4},{k:'tau',l:['العزم','Torque'],u:'N·m',d:2},
+       {k:'alpha',l:['التسارع الزاوي','Angular acceleration'],u:'rad/s²',d:1},{k:'deg',l:['بالدرجات','In degrees'],u:'°/s²',d:0}],
+draw:function(g,p,r){
+  g.clear();
+  var cx=g.W*0.5, cy=g.H*0.42, arm=Math.min(g.W*0.14,90);
+  g.quad(cx,cy,arm,{rot:0,rr:arm*0.5,heading:false});
+  g.arrow(cx-arm*1.6,cy-arm*1.6,cx-arm*1.6,cy-arm*0.4,{color:g.c.acc,w:2.4,head:9});
+  g.text(cx-arm*1.75,cy-arm*1.1,p.dT.toFixed(1)+' N',{align:'right',size:11.5,color:g.c.acc});
+  g.ctx.save();g.ctx.beginPath();g.ctx.arc(cx,cy,arm*1.5,2.6,3.9);g.ctx.strokeStyle=g.c.warm;g.ctx.lineWidth=2.4;g.ctx.stroke();g.ctx.restore();
+  g.text(cx+arm*1.2,cy+arm*1.7,g.t(['دوران','rotation'])+' '+r.alpha.toFixed(1)+' rad/s²',{size:12,color:g.c.warm});
+},
+take:['مضاعفة الكتلة مع نفس الامتداد تضاعف عزم القصور، ومضاعفة الامتداد تضاعف الكتلة أربع مرات في القصور. الطائرة الكبيرة تحتاج عزمًا أكبر بكثير لنفس معدل الدوران.','Doubling mass doubles inertia, and doubling span multiplies it four times over. A larger craft needs far more torque for the same rotation rate.'],
+simp:['الكتلة موزعة على حلقة بنصف قطر ثابت، ولا حساب لكتلة البطارية في المنتصف ولا للمراوح.','Mass spread on a ring of fixed radius, ignoring battery mass at the centre and rotor inertia.'],
+src:'Rigid-body inertia from standard mechanics; the radius-of-gyration fraction for a quad frame is representative of measured values.'});

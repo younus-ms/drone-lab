@@ -1,0 +1,28 @@
+S({id:8,cat:'flight',
+t:['سرعة طرف الريشة ورقم ماخ','Blade tip speed and tip Mach'],
+cap:['سرعة الطرف مقابل الدوران، والخط الأحمر هو حد الانضغاطية عند ماخ {0.7}.','Tip speed against RPM; the red line is the compressibility limit at Mach 0.7.'],
+idea:['طرف الريشة يتحرك أسرع من أي جزء آخر. إذا اقترب من سرعة الصوت يبدأ الهواء بالانضغاط، فيزيد السحب والضوضاء والاهتزاز بسرعة. لهذا للمراوح الصغيرة دوران عالٍ لكن قطرها محدود.','The tip moves faster than any other part of the blade. As it nears the speed of sound, air starts to compress, and drag, noise and vibration climb sharply. Small props spin fast but stay small for this reason.'],
+plain:["الريشة بتلف، وكل نقطة عليها بتقطع دايرة في نفس الزمن. النقطة القريبة من المركز بتقطع دايرة صغيرة، والنقطة اللي على الطرف بتقطع دايرة كبيرة في نفس اللفة، يعني الطرف بيمشي أسرع من أي جزء تاني. تخيل عجلة ملاهي: اللي قاعد على الطرف بيقطع مسافة أطول في اللفة الواحدة من اللي واقف قريب من المحور، مع إنهم بيرجعوا في نفس الوقت. ولما الطرف يوصل لسرعة قريبة من سرعة الصوت، الهوا قدامه مش بيلحق يبعد، فينضغط ويحصل اللي اسمه انضغاطية، وساعتها السحب والضوضاء والاهتزاز بيزيدوا بسرعة كبيرة.\n\n«رقم ماخ» هو نسبة سرعة الجسم لسرعة الصوت في نفس الهوا، فماخ {0.5} معناها نص سرعة الصوت. و«الدوران» هو عدد اللفات في الدقيقة. ولاحظ إن سرعة الصوت نفسها بتتغير مع الحرارة: في الهوا السخن بتبقى أسرع شوية.\n\nعلى الشاشة الدوران {6000} لفة في الدقيقة ونصف القطر {0.12} متر. سرعة الطرف = {2 × π × 6000 × 0.12 ÷ 60} = {75.4} متر في الثانية، وده أول مربع. سرعة الصوت عند {25} درجة = جذر {1.4 × 287 × 298} = {346} متر في الثانية، وده المربع التاني. إذن رقم ماخ = {75.4 ÷ 346} = {0.22}، أي خُمس سرعة الصوت بس، وده بعيد جدًا عن الحد الأحمر عند {0.7}. والحد الأحمر معناه أقصى سرعة طرف مقبولة = {0.7 × 346} = {242} متر في الثانية.\n\nالفايدة خارج الدرس إن الرقم ده هو اللي بيحدد ليه مروحيات النقل الكبيرة بتلف ببطء ومراوح الدرون الصغيرة بتلف بسرعة. ومش مسألة تصميم بس: الضوضاء والاهتزاز اللي بيزعج الناس في الأحياء جايين من نفس الرقم ده، وده اللي بتشتكي منه اللوائح."," A blade spins, and every point on it traces a circle in the same time. A point near the hub traces a small circle, while the point at the tip traces a large one in the same revolution, so the tip moves faster than any other part of the blade. Picture a Ferris wheel: the person at the rim travels much further per turn than the one near the axle, though both return at the same moment. When the tip approaches the speed of sound, the air ahead of it cannot get out of the way in time, it compresses, and what engineers call compressibility sets in. Drag, noise and vibration then climb steeply.\n\nMach number is the ratio of a body's speed to the speed of sound in the same air, so Mach 0.5 means half the speed of sound. Rotation here is revolutions per minute. Note that the speed of sound itself shifts with temperature, being a little faster in warm air.\n\nOn the screen rotation is 6000 rpm and radius is 0.12 metres. Tip speed is twice pi times 6000 times 0.12 divided by 60, about 75.4 metres per second, the first tile. The speed of sound at 25 degrees is the square root of 1.4 times 287 times 298, about 346 metres per second, the second tile. So the tip Mach number is 75.4 divided by 346, about 0.22, only a fifth of the speed of sound and far from the red line at 0.7. That line means the highest acceptable tip speed is 0.7 times 346, about 242 metres per second.\n\nWhy it matters outside the classroom: this number explains why large transport rotors turn slowly while small drone props turn fast. It is not only a design matter: the noise and vibration that annoy people in neighbourhoods come from the same number, and regulations react to it."],
+eq:'v_tip = 2·π·n·R / 60\na = sqrt(γ·R_gas·T)\nM_tip = v_tip / a',
+legend:'n RPM · R radius [m] · γ=1.4 · R_gas=287 J/(kg·K) · T in kelvin',
+params:[{k:'rpm',l:['الدوران','Rotation'],u:'rpm',min:1000,max:12000,step:100,def:6000},
+        {k:'R',l:['نصف قطر المروحة','Rotor radius'],u:'m',min:0.08,max:0.7,step:0.01,def:0.12,d:2},
+        {k:'tc',l:['حرارة الهواء','Air temperature'],u:'°C',min:-10,max:45,step:1,def:25}],
+calc:function(p){var v=2*Math.PI*p.rpm*p.R/60,a=Math.sqrt(1.4*287*(p.tc+273.15));
+  return {vt:v,a:a,M:v/a,ok:v/a<0.7?1:0,vmax:0.7*a};},
+tiles:[{k:'vt',l:['سرعة الطرف','Tip speed'],u:'m/s',d:1},{k:'a',l:['سرعة الصوت','Speed of sound'],u:'m/s',d:1},
+       {k:'M',l:['رقم ماخ عند الطرف','Tip Mach'],u:'',d:3},{k:'vmax',l:['أقصى سرعة طرف مقبولة','Tip speed at Mach 0.7'],u:'m/s',d:1}],
+draw:function(g,p,r){
+  g.clear();
+  function v(rpm){return 2*Math.PI*rpm*p.R/60;}
+  var a=r.a;
+  g.chart({x:{min:1000,max:12000,label:g.t(['الدوران (دورة/دقيقة)','rotation (rpm)']),xd:0},
+    y:{min:0,max:Math.max(200,v(12000)*1.05),label:g.t(['سرعة الطرف (م/ث)','tip speed (m/s)']),yd:0},
+    series:[{pts:Array.from({length:60},function(_,i){var n=1000+11000*i/59;return [n,v(n)];}),color:g.c.acc}],
+    marks:[{y:0.7*a,color:g.c.red,label:'M 0.7',dy:-8},{y:a,color:g.c.warm,label:'M 1.0',dy:-8},
+           {x:p.rpm,y:r.vt,color:g.c.blue,label:r.M.toFixed(2),dy:-14}]});
+},
+take:['مروحة نصف قطرها {12} سم لا تصل إلى ماخ {0.7} إلا عند نحو {19000} دورة في الدقيقة، أي أن الحد لا يقيد المراوح الصغيرة بل الكبيرة. لهذا مروحيات النقل محدودة الدوران.','A 12 cm radius rotor only reaches Mach 0.7 near 19000 rpm, so the limit constrains large rotors, not small ones. That is why transport helicopters are rpm-limited.'],
+simp:['سرعة الصوت من الغاز المثالي، وسرعة الريشة تؤخذ عند الطرف فقط، مع أن التوزيع على طول الريشة غير منتظم.','Speed of sound from the ideal gas, and blade speed taken at the tip only, although the spanwise distribution is not uniform.'],
+src:'Leishman, sections 2.6 and 6.2 (tip compressibility and Mach limits); ideal-gas speed of sound with gamma 1.4.',
+});

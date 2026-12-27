@@ -1,0 +1,25 @@
+S({id:94,cat:'ops',
+t:['حرارة المحرك والتيار','Motor temperature and current'],
+cap:['حرارة المحرك مع الزمن عند تيارات مختلفة.','Motor temperature over time at different currents.'],
+idea:['المحرك يسخن بمقدار مربع التيار. الحرارة لا تصل إلى قيمتها النهائية فورًا، بل بعد دقائق. الطيران القصير المتكرر لا يترك المحرك يبرد، فترتفع الحرارة رحلة بعد رحلة.','Motor heat goes with current squared. Temperature does not reach its final value at once but after minutes. Short repeated flights do not let the motor cool, so heat climbs flight after flight.'],
+plain:["المحرك بيسخن أثناء الطيران، والحرارة مش بتيجي من الجو، بتيجي من مقاومة الملف. كل أمبير بيعدي في الملف بيولّد حرارة بتزيد مع مربع التيار، يعني مضاعفة التيار بتضاعف الحرارة أربع مرات. والحرارة مش بتوصل لقيمتها النهائية فورًا، بتاخد دقايق، وعشان كده الطيران القصير المتكرر أخطر من الطيران الطويل: المحرك مش بيلحق يبرد. تخيل إنك بتجري شوية وتقف شوية: الحرارة بتتراكم لو فترات الراحة قصيرة.\n\n«الفقد الحراري» هو الحرارة المتولدة بالواط. و«المقاومة الحرارية» رقم بيقول المحرك بيسخن قد إيه لكل واط، وبيرتبط بحجمه وتهويته. و«الثابت الزمني» هو الوقت اللي الحرارة بتاخده توصل لـ {63} في المية من قيمتها النهائية.\n\nعلى الشاشة التيار {12} أمبير ومقاومة الملف {0.12} أوم، فالفقد الحراري = {12 × 12 × 0.12} = {17.3} واط. بمقاومة حرارية {3}، ارتفاع الحرارة النهائي {51.8} درجة، أي حرارة نهائية {77} درجة. وبعد {300} ثانية الحرارة بتبقى {73} درجة. جرّب ترفع التيار لـ {20}: الفقد يطلع لـ {48} واط، والحرارة النهائية تعدي حد المغناطيس.\n\nالفايدة خارج الدرس إن الرقم ده هو اللي بيفسر ليه موتورات بتحترق في يوم حار أو في طيران متواصل. والتيار مش بيتحكم فيه من العصا مباشرة، هو بيطلع لوحده لما المروحة تكون تقيلة أو البطارية قوية. عشان كده مراقبة الحرارة أهم من مراقبة الواط."," A motor heats up in flight, and the heat does not come from the air, it comes from the winding's resistance. Every amp through the winding makes heat that grows with the square of current, so doubling current quadruples the heat. Temperature does not reach its final value at once, it takes minutes, which is why short repeated flights are worse than one long flight: the motor never gets to cool. Picture running in bursts with short rests: the heat piles up if the rests are too short.\n\nHeat loss is the heat produced in watts. Thermal resistance says how much the motor warms per watt, and depends on its size and cooling. The time constant is how long the temperature takes to reach 63 percent of its final value.\n\nOn the screen current is 12 amps and winding resistance 0.12 ohms, so heat loss is 12 times 12 times 0.12, which is 17.3 watts. With thermal resistance 3 the final rise is 51.8 degrees, a final temperature of 77. After 300 seconds the winding is at 73 degrees. Raise current to 20 and heat loss becomes 48 watts and the final temperature passes the magnet limit.\n\nWhy it matters outside the classroom: this explains why motors burn on a hot day or in continuous flight. Current is not set directly by the stick, it rises on its own when the prop is heavy or the battery is strong. That is why watching temperature matters more than watching watts."],
+eq:'P_loss = I²·R\nΔT = P_loss·R_th\nT(t) = T_amb + ΔT(1 − e^(−t/τ))',
+legend:'R_th thermal resistance [K/W] · τ thermal time constant [s]',
+params:[{k:'I',l:['التيار','Current'],u:'A',min:1,max:40,step:1,def:12},
+        {k:'R',l:['مقاومة الملف','Winding resistance'],u:'Ω',min:0.03,max:0.5,step:0.01,def:0.12,d:2},
+        {k:'Rth',l:['المقاومة الحرارية','Thermal resistance'],u:'K/W',min:0.5,max:10,step:0.5,def:3,d:1},
+        {k:'t',l:['زمن الطيران','Flight time'],u:'s',min:30,max:900,step:30,def:300}],
+calc:function(p){var P=p.I*p.I*p.R, dT=P*p.Rth, tau=120;
+  var T=25+dT*(1-Math.exp(-p.t/tau));
+  return {P:P,dT:dT,T:T,ok:T<90?1:0};},
+tiles:[{k:'P',l:['الفقد الحراري','Heat loss'],u:'W',d:2},{k:'dT',l:['ارتفاع الحرارة النهائي','Final temperature rise'],u:'K',d:1},
+       {k:'T',l:['حرارة المحرك','Motor temperature'],u:'°C',d:1},{k:'ok',l:['الحالة','State'],u:'',d:0,fmt:'text'}],
+draw:function(g,p,r){
+  g.clear();
+  g.plot(function(t){return 25+r.dT*(1-Math.exp(-t/120));},0,900,20,Math.max(100,25+r.dT*1.1),
+    {xl:['الزمن (ثانية)','time (s)'],yl:['حرارة الملف (°C)','winding temperature (°C)'],mark:p.t,mlabel:r.T.toFixed(0)+' °C',color:g.c.red,fill:'rgba(245,101,101,.10)',
+     marks:[{y:90,color:g.c.warm,label:g.t(['حد المغناطيس','magnet limit']),dy:-8}]});
+},
+take:['{12} أمبيرًا في ملف {0.12} أوم تولد {17} واط حرارة. بمقاومة حرارية {3} تصل الحرارة إلى نحو {73} درجة بعد {5} دقائق، والحرارة النهائية {77}.','12 A through a 0.12 ohm winding makes 17 W of heat. With thermal resistance 3 the winding reaches about 73 C after five minutes, settling at 77 C.'],
+simp:['مقاومة الملف لا تتغير مع الحرارة، والتبريد ثابت، ولا حساب لحرارة منظم السرعة.','Winding resistance independent of temperature, fixed cooling, and no ESC heat.'],
+src:'Joule heating and first-order thermal model; magnet temperature limits for neodymium motors from motor datasheets (typically 80-150 C depending on grade).'});

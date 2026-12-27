@@ -1,0 +1,27 @@
+S({id:4,cat:'flight',
+t:['القدرة المثالية للتحويم','Ideal power to hover'],
+cap:['القدرة المثالية مقابل نصف قطر المروحة عند كتلة ثابتة؛ النقطة الحمراء هي الإعداد الحالي.','Ideal power against rotor radius at fixed mass; the red mark is the current setting.'],
+idea:['القدرة المثالية تتناسب عكسيًا مع جذر مساحة القرص. مضاعفة نصف القطر تخفض القدرة إلى النصف تقريبًا، لأن الهواء الأكثر يتحرك أبطأ لنفس الدفع.','Ideal power falls with the square root of disk area. Doubling the radius nearly halves the power, because more air moves more slowly for the same thrust.'],
+plain:["عايزين نعرف الطيارة بتحتاج كام واط عشان تفضل في الهوا. في الحالة المثالية، القدرة بتتحدد بحاجتين: الوزن اللي بترفعه، وكمية الهوا اللي المروحة بتشتغل عليها. كل ما الهوا أكتر، كل ما تقدر تشيل نفس الوزن بسرعة أقل، فتوفّر قدرة. والقدرة دي بتقل مع مساحة القرص، لكن مش بنفس سرعة المساحة: لو ضاعفت المساحة أربع مرات، القدرة بتقل للنص بس، لأن العلاقة مع الجذر التربيعي. تخيل واحد بينقل كومة رمل: بعربية يد صغيرة محتاج لفّات كتير ومجهود كبير، وبعربية أكبر بياخد نفس الرمل في لفّتين. الرمل هو الرمل، اللي اتغير هو أداة الشيل.\n\n«القدرة» هنا معناها معدل صرف الطاقة، ووحدتها الواط، وهي اللي بتقراها من البطارية. «الدفع» هو قوة المروحة لفوق بالنيوتن. والفرق بين القدرة المثالية والقدرة الحقيقية بيرجع لاحتكاك الريشة في الهوا، وهنشوفه في المحطة الجاية.\n\nعلى الشاشة: الوزن {19.61} نيوتن، والمساحة {0.181} متر مربع. القدرة المثالية = {19.61} أُس {1.5} مقسومة على جذر {2 × 1.225 × 0.181}، وده بيطلع حوالي {130} واط، وهو أول مربع. نقسمها على الكتلة {2} كيلوجرام، نطلع {65} واط لكل كيلوجرام. حرّك نصف القطر لـ {0.24} متر، أي ضعف، وشوف النقطة الحمرا على المنحنى: القدرة بتنزل للنص تقريبًا، وده معنى إن القدرة تتناسب مع مقلوب نصف القطر.\n\nالفايدة خارج الدرس إن الرقم ده هو اللي بيوجه تصميم الدرون كله: لو عايز طيران طويل، كبّر المروحة بدل ما تكبّر البطارية. والبطارية بتضيف وزن، والوزن بيطلب قدرة، فالدورة بتلف ضدك. مروحة أكبر بتحل المشكلة من أولها بدل ما تلف حولها."," The question here is how many watts a drone needs just to stay up. In an ideal world that depends on two things: the weight being lifted, and how much air the rotor gets to work on. More air means the same weight can be held with slower air, and slower air is cheaper in power. That ideal power falls as disk area grows, but not as fast as area grows: quadruple the area and power only halves, because the relationship runs through a square root. Picture moving a pile of sand. With a small handcart you need many trips and a lot of effort, with a bigger cart the same pile goes in two trips. The sand did not change, the tool did.\n\nPower means the rate energy is spent, measured in watts, and it is what the battery pays. Thrust is the rotor's upward force in newtons. The gap between ideal power and real power comes from blade friction against the air, and the next station measures that gap.\n\nOn the screen: weight is 19.61 newtons and disk area is 0.181 square metres. Ideal power is 19.61 raised to the power 1.5, divided by the square root of twice 1.225 times 0.181, which comes out near 130 watts, the first tile. Divide by the 2 kg mass and you get about 65 watts per kilogram. Drag the radius to 0.24 m, double the starting value, and watch the red mark on the curve: power drops to roughly half, which is what it means for power to go with the inverse of radius.\n\nWhy it matters outside the classroom: this number steers the whole design. If you want long flights, grow the rotor before you grow the battery. A battery adds weight, weight demands power, and the loop runs against you. A larger rotor breaks the loop instead of feeding it."],
+eq:'P_ideal = T^(3/2) / sqrt(2·ρ·A)',
+legend:'P [W] · T thrust [N] · ρ [kg/m³] · A total disk area [m²]',
+params:[{k:'m',l:['الكتلة','Mass'],u:'kg',min:0.3,max:25,step:0.1,def:2.0},
+        {k:'R',l:['نصف قطر المروحة','Rotor radius'],u:'m',min:0.08,max:0.7,step:0.01,def:0.12,d:2},
+        {k:'rho',l:['كثافة الهواء','Air density'],u:'kg/m³',min:0.8,max:1.3,step:0.005,def:1.225,d:3}],
+calc:function(p){var T=p.m*9.80665,A=4*Math.PI*p.R*p.R,P=Math.pow(T,1.5)/Math.sqrt(2*p.rho*A);
+  return {P:P,Pkg:P/p.m,PW:Math.pow(T,1.5)/Math.sqrt(2*p.rho*A),A:A,T:T};},
+tiles:[{k:'P',l:['القدرة المثالية','Ideal power'],u:'W',d:1},{k:'Pkg',l:['لكل كيلوجرام','Per kilogram'],u:'W/kg',d:1},
+       {k:'A',l:['مساحة الأقراص','Disk area'],u:'m²',d:3},{k:'T',l:['الدفع','Thrust'],u:'N',d:2}],
+draw:function(g,p,r){
+  g.clear();
+  var T=p.m*9.80665, rho=p.rho;
+  function P(R){return Math.pow(T,1.5)/Math.sqrt(2*rho*4*Math.PI*R*R);}
+  g.chart({x:{min:0.05,max:0.7,label:g.t(['نصف قطر المروحة (م)','rotor radius (m)'])},
+    y:{min:0,max:Math.min(900,P(0.05)*1.05),label:g.t(['القدرة المثالية (واط)','ideal power (W)'])},
+    series:[{pts:Array.from({length:120},function(_,i){var R=0.05+0.65*i/119;return [R,P(R)];}),color:g.c.acc,fill:'rgba(63,208,196,.12)'}],
+    marks:[{x:p.R,y:r.P,color:g.c.warm,label:r.P.toFixed(0)+' W',dy:-14}]});
+},
+take:['مضاعفة نصف القطر تخفض القدرة المثالية إلى النصف تقريبًا، لأن القدرة تتناسب مع {1/√A}.','Doubling the radius nearly halves ideal power, because power scales with 1 over the square root of area.'],
+simp:['قدرة مثالية فقط: لا سحب ريشة ولا فقد محرك. القدرة الحقيقية أعلى دائمًا، والفرق يظهر في محطة معامل الجدارة.','Ideal power only: no blade drag and no motor loss. Real power is always higher, and the gap is the next station.'],
+src:'Leishman, section 2.3, ideal power in hover (eq. 2.31).',
+});

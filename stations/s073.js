@@ -1,0 +1,23 @@
+S({id:73,cat:'sense',
+t:['الدقة الأرضية للصورة GSD','Ground sample distance'],
+cap:['حجم البكسل على الأرض مقابل الارتفاع، لثلاث كاميرات.','Ground pixel size against altitude for three cameras.'],
+idea:['{GSD} هو ما يمثله بكسل واحد على الأرض. يتناسب مع الارتفاع ويتناسب عكسيًا مع البعد البؤري. الطيران أقل يعطي تفاصيل أكثر لكنه يغطي مساحة أصغر.','GSD is the ground size of one pixel. It grows with altitude and shrinks with focal length. Flying lower gives more detail but covers less ground.'],
+plain:["لما الكاميرا بتصور من فوق، كل بكسل في الصورة بيغطي مساحة صغيرة على الأرض. حجم المساحة دي اسمه الدقة الأرضية، وهو أهم رقم في أي شغل مسح، لأنه بيقوللك إنت تقدر تشوف تفاصيل قد إيه. والرقم بيتحدد من حاجتين: الارتفاع، والبعد البؤري للعدسة. كل ما تطلع أعلى، البكسل يغطي مساحة أكبر، وكل ما البعد البؤري يزيد، البكسل يغطي مساحة أصغر. تخيل إنك بتقرا لوحة إعلانات من بعيد: نفس اللوحة، بس كل ما تقرب الحروف تبان أوضح.\n\n«حجم البكسل» في الكاميرا هو المسافة بين مركز بكسل واللي جنبه، وبيتقاس بالميكرومتر. و«البعد البؤري» هو المسافة بين العدسة والحساس، وبيتقاس بالمليمتر، وكل ما يزيد التكبير يزيد. والدقة الأرضية = {الارتفاع × حجم البكسل ÷ البعد البؤري}.\n\nعلى الشاشة الارتفاع {50} متر وحجم البكسل {2.4} ميكرومتر والبعد البؤري {8.8} مليمتر. الدقة الأرضية = {50 × 2.4 ÷ 8.8} = {13.6} مليمتر لكل بكسل، أي حوالي {1.4} سنتيمتر. وكل هكتار فيه حوالي {54} مليون بكسل. جرّب ترفع الارتفاع لـ {100}: البكسل يغطي {27} مليمتر، والتفاصيل تنزل للنص.\n\nالفايدة خارج الدرس إن الرقم ده هو اللي بيحدد خطة الطيران: لو محتاج تقرا أرقام أو تشوف شقوق في أسفلت، محتاج دقة أرضية سنتيمترات، وده معناه طيران واطي وتغطية أقل ووقت أطول. ولو بتعمل خريطة عامة، ممكن تطير عالي وتوفر وقت."," When a camera shoots from above, every pixel in the image covers a small patch of ground. The size of that patch is ground sample distance, the most important number in survey work, because it says how much detail you can see. It is set by two things: altitude and the lens focal length. Fly higher and each pixel covers more ground; increase focal length and each pixel covers less. Picture reading a billboard from a distance: same sign, but the closer you get the clearer the letters.\n\nPixel pitch is the spacing between one pixel centre and the next, measured in micrometres. Focal length is the distance from lens to sensor in millimetres, and more of it means more magnification. Ground sample distance is altitude times pixel pitch divided by focal length.\n\nOn the screen altitude is 50 metres, pixel pitch 2.4 micrometres and focal length 8.8 millimetres. Ground sample distance is 50 times 2.4 divided by 8.8, which is 13.6 millimetres per pixel, about 1.4 centimetres. Each hectare holds about 54 million pixels. Raise the altitude to 100 and each pixel covers 27 millimetres and detail halves.\n\nWhy it matters outside the classroom: this sets the flight plan. If you need to read numbers or spot cracks in asphalt you need centimetre resolution, which means flying low with less coverage and more time. For a general map you can fly high and save time."],
+eq:'GSD = (H · p) / f',
+legend:'H altitude [m] · p pixel pitch [µm] · f focal length [mm]',
+params:[{k:'H',l:['الارتفاع','Altitude'],u:'m',min:5,max:200,step:1,def:50},
+        {k:'p',l:['حجم البكسل','Pixel pitch'],u:'µm',min:1,max:6,step:0.1,def:2.4,d:1},
+        {k:'f',l:['البعد البؤري','Focal length'],u:'mm',min:4,max:50,step:1,def:8.8}],
+calc:function(p){var gsd=p.H*p.p/1000/p.f*1000;
+  return {gsd:gsd,cm:gsd/10,perHa:1e4/(gsd*gsd*1e-6)/1e6,ok:gsd<30?1:0};},
+tiles:[{k:'gsd',l:['حجم البكسل على الأرض','Ground pixel size'],u:'mm',d:2},{k:'cm',l:['بالسنتيمتر','In centimetres'],u:'cm',d:2},
+       {k:'perHa',l:['بكسل لكل هكتار','Pixels per hectare'],u:'Mpx',d:1},{k:'ok',l:['الحالة','State'],u:'',d:0,fmt:'text'}],
+draw:function(g,p,r){
+  g.clear();
+  g.plot(function(H){return H*p.p/1000/p.f*1000;},5,200,null,null,
+    {xl:['الارتفاع (متر)','altitude (m)'],yl:['GSD (مم)','GSD (mm)'],mark:p.H,mlabel:r.gsd.toFixed(2)+' mm',color:g.c.acc,fill:'rgba(63,208,196,.10)',y0fix:0,
+     marks:[{y:10,color:g.c.warm,label:g.t(['تفصيل عالٍ','high detail']),dy:-8}]});
+},
+take:['على ارتفاع {50} مترًا ببكسل {2.4} ميكرومتر وبعد بؤري {8.8} مليمتر، البكسل يمثل {13.6} مليمترًا على الأرض. لقراءة لوحة سيارة تحتاج أقل من {10} مليمترات.','At 50 m with a 2.4 µm pixel and an 8.8 mm lens, one pixel covers 13.6 mm on the ground. Reading a number plate needs under 10 mm.'],
+simp:['الكاميرا عمودية والأرض مستوية، ولا حساب لتشويه العدسة ولا لزاوية الميل.','A vertical camera over flat ground, ignoring lens distortion and tilt.'],
+src:'GSD relation from photogrammetry texts (e.g. Lillesand, Remote Sensing and Image Interpretation); pixel pitch values from common drone camera specifications.'});

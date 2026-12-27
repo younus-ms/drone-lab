@@ -1,0 +1,22 @@
+S({id:55,cat:'control',
+t:['معدل تحديث الحلقة وتأخير العينة','Loop update rate and sample delay'],
+cap:['تأخر الطور مقابل معدل التحديث عند تردد عبور ثابت.','Phase lag against update rate at a fixed crossover frequency.'],
+idea:['كل عينة تضيف تأخيرًا يساوي نصف زمن الدورة. حلقة {400} هرتز تضيف تأخيرًا أقل بكثير من حلقة {50} هرتز، ولهذا تطير الطائرات السريعة بحلقات أسرع.','Every sample adds a delay of half the sample period. A 400 Hz loop adds far less delay than a 50 Hz loop, which is why fast aircraft run fast loops.'],
+plain:["الحلقة بتشتغل على دفعات، مش بشكل متصل. كل دورة بتقرا الحساس مرة، بتحسب مرة، وبتبعت أمر مرة، وبين الدورة واللي بعدها الطيارة بتتحرك من غير ما حد يشوفها. التأخير المتوسط الناتج عن كده يساوي نص زمن الدورة، فكل ما معدل التحديث يزيد، التأخير يقل والتحكم يبقى أدق. تخيل إنك بتصور فيديو بمعدل لقطات قليل: الحركة السريعة تطلع مقطعة، ومهما كانت الكاميرا حلوة، مفيش لقطات كفاية.\n\n«معدل التحديث» هو عدد المرات في الثانية اللي الحلقة بتشتغل فيها، ووحدته هرتز. و«تأخير العينة» هو الوقت المفقود بسبب الانتظار بين العينات. و«أعلى تردد يمكن قياسه» هو نص معدل التحديث، وأي حركة أسرع من كده مش هتتقاس صح.\n\nعلى الشاشة معدل التحديث {200} هرتز وتردد العبور {10} هرتز. التأخير = {1 ÷ (2 × 200)} = {2.5} مللي ثانية، وتأخر الطور = {360 × 10 × 0.0025} = {9} درجات. وأعلى تردد يمكن قياسه {100} هرتز. جرّب تنزّل المعدل لـ {50} هرتز: التأخير يبقى {10} مللي ثانية، وتأخر الطور {36} درجة، أي قريب من الحد.\n\nالفايدة خارج الدرس إن الرقم ده هو اللي بيفرق بين حساس رخيص وحساس غالي في نفس الطيارة: نفس الحساس بمعدل أبطأ بيدي تحكم أسوأ. وعشان كده الطيارات السريعة بتحتاج حلقات سريعة، مش عشان «دقة» بس، عشان التأخير اللي بياكل هامش الاستقرار."," The loop works in steps, not continuously. Each cycle reads the sensor once, computes once, and sends a command once, and between one cycle and the next the aircraft moves unobserved. The average delay that creates is half the cycle time, so a faster update rate means less delay and tighter control. Picture filming at a low frame rate: fast motion looks broken up, and however good the camera is, there are not enough frames.\n\nUpdate rate is how many times per second the loop runs, in hertz. Sample delay is the time lost waiting between samples. The highest measurable frequency is half the update rate, and anything faster than that is not measured properly.\n\nOn the screen the update rate is 200 Hz and crossover is 10 Hz. Delay is 1 divided by twice 200, which is 2.5 milliseconds, and phase lag is 360 times 10 times 0.0025, which is 9 degrees. The highest measurable frequency is 100 Hz. Drop the rate to 50 Hz and the delay becomes 10 milliseconds with 36 degrees of lag, close to the limit.\n\nWhy it matters outside the classroom: this is what separates a cheap sensor from an expensive one in the same aircraft. The same sensor at a slower rate gives worse control. That is why fast aircraft need fast loops, not only for precision, but because delay eats stability margin."],
+eq:'T_delay = 1 / (2·f_s)\nφ_lag = 360° · f_c · T_delay',
+legend:'f_s sampling rate [Hz] · f_c crossover frequency [Hz]',
+params:[{k:'fs',l:['معدل التحديث','Update rate'],u:'Hz',min:25,max:800,step:25,def:200},
+        {k:'fc',l:['تردد العبور','Crossover frequency'],u:'Hz',min:1,max:40,step:1,def:10}],
+calc:function(p){var T=1/(2*p.fs), lag=360*p.fc*T;
+  return {T:T*1000,lag:lag,nyq:p.fs/2,ok:lag<45?1:0,samples:Math.round(p.fs)};},
+tiles:[{k:'T',l:['التأخير','Delay'],u:'ms',d:2},{k:'lag',l:['تأخر الطور','Phase lag'],u:'°',d:1},
+       {k:'nyq',l:['أعلى تردد يمكن قياسه','Highest measurable frequency'],u:'Hz',d:0},{k:'ok',l:['الحالة','State'],u:'',d:0,fmt:'text'}],
+draw:function(g,p,r){
+  g.clear();
+  g.plot(function(fs){return 360*p.fc/(2*fs);},25,800,0,180,
+    {xl:['معدل التحديث (هرتز)','update rate (Hz)'],yl:['تأخر الطور (°)','phase lag (deg)'],mark:p.fs,mlabel:r.lag.toFixed(0)+'°',color:g.c.blue,fill:'rgba(99,179,237,.10)',y0fix:0,y1fix:180,
+     marks:[{y:45,color:g.c.red,label:g.t(['حد 45°','45 deg limit']),dy:-8}]});
+},
+take:['حلقة {200} هرتز عند تردد {10} هرتز تضيف {9} درجات تأخير. حلقة {50} هرتز تضيف {36} درجة، أي تقترب من حد الاستقرار.','A 200 Hz loop at 10 Hz crossover adds 9 degrees of lag. A 50 Hz loop adds 36, close to the stability limit.'],
+simp:['التأخير من العينة فقط، ولا حساب لتأخير الحساس أو الفلتر أو حساب المعالج.','Sampling delay only, ignoring sensor, filter and computation delay.'],
+src:'Zero-order-hold equivalent delay of half a sample period, standard in digital control (Astrom and Wittenmark, Computer-Controlled Systems).'});

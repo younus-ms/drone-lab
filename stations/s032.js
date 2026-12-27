@@ -1,0 +1,25 @@
+S({id:32,cat:'range',
+t:['المدى مع الريح','Range with wind'],
+cap:['المدى مع ريح خلفية ومعاكسة مقابل سرعة الهواء.','Range with tailwind and headwind against airspeed.'],
+idea:['الطائرة تستهلك حسب سرعتها في الهواء، لكنها تقطع مسافة بالنسبة للأرض. لذلك الريح المعاكسة تنقص المدى أكثر مما تزيد الريح الخلفية، والفارق ليس متساويًا.','The aircraft burns energy by its airspeed but covers ground distance. A headwind therefore cuts range more than a tailwind adds, and the two are not symmetric.'],
+plain:["الريح بتغير كل حاجة، لأن الطيارة بتحرق طاقتها حسب سرعتها في الهوا، لكنها بتقطع مسافة بالنسبة للأرض. ريح في وشك بتنقص سرعتك على الأرض، فالزمن بيطول، والمسافة اللي بتقطعها بتقل. وريح من وراك بتزوّد سرعتك على الأرض، بس مفيش مكسب متساوي، لأن القدرة اللي بتصرفها بتفضل محسوبة على سرعتك في الهوا. تخيل إنك بتمشي في نفق فيه هوا: في اتجاهك خطوتك بتبقى أطول شوية، وفي وشك خطوتك بتبقى أقصر بكتير، ومجهودك في الحالتين واحد.\n\n«السرعة في الهوا» هي سرعة الطيارة بالنسبة للهوا اللي حواليها، و«السرعة بالنسبة للأرض» هي اللي الـ GPS بيقيسها. والفرق بينهم هو الريح. والمدى هنا بيتحسب بالسرعة الأرضية، لأنها اللي بتحدد المسافة الحقيقية.\n\nعلى الشاشة السرعة في الهوا {15} متر في الثانية، والريح معاكسة {4} متر في الثانية، فالسرعة على الأرض {11}. القدرة بتتحسب على {15} فتبقى {553} واط، والمدى {5299} متر، مقابل {7225} متر بدون ريح، يعني نزل {27} في المية. جرّب تخلي الريح {−4} (خلفية): السرعة الأرضية تطلع {19}، والمدى يزيد بحوالي الثلث، أقل من اللي خسرته.\n\nالفايدة خارج الدرس إن الرقم ده هو سبب إن رحلة العودة دايمًا أطول من رحلة الذهاب، وسبب إن الطيار لازم يحسب الريح قبل ما يقرر يبعد كام. وفي المهام الطويلة، ريح معاكسة في الرجوع ممكن تخليك تحتاج هبوط اضطراري في مكان مش مناسب."," Wind changes everything, because the aircraft burns energy by its airspeed while it covers distance over the ground. A headwind cuts your ground speed, so the flight takes longer and covers less ground. A tailwind raises ground speed, but you do not get back what the headwind took, because the power you spend is still based on airspeed. Picture walking down a tunnel with a draught: with it at your back each step covers a little more, against it each step covers much less, and your effort is the same either way.\n\nAirspeed is the aircraft's speed relative to the air around it, and ground speed is what the GPS measures. The gap between them is the wind. Range is computed from ground speed here, because that is what decides real distance.\n\nOn the screen airspeed is 15 metres per second and the headwind is 4, so ground speed is 11. Power is computed at 15, giving 553 watts, and range is 5299 metres against 7225 with no wind, a drop of 27 percent. Make the wind minus 4, a tailwind, and ground speed rises to 19 and range gains about a third, less than you lost.\n\nWhy it matters outside the classroom: this is why the trip home always takes longer than the trip out, and why a pilot checks the wind before deciding how far to go. On long missions a headwind on the way back can force an unplanned landing somewhere unsuitable."],
+eq:'V_g = V_air ± V_wind\nR = V_g · E / P(V_air)',
+legend:'V_g ground speed [m/s] · V_wind headwind positive',
+params:[{k:'V',l:['السرعة في الهواء','Airspeed'],u:'m/s',min:3,max:30,step:0.5,def:15},
+        {k:'W',l:['الريح (موجبة معاكسة)','Wind (positive = headwind)'],u:'m/s',min:-10,max:10,step:0.5,def:4,d:1},
+        {k:'E',l:['الطاقة','Energy'],u:'Wh',min:10,max:500,step:5,def:74},
+        {k:'f',l:['المساحة المكافئة','Equivalent area f'],u:'m²',min:0.005,max:0.12,step:0.005,def:0.03,d:3}],
+calc:function(p){var P=F.Pfwd(2,0.12,4,1.225,0.7,p.f,p.V),Vg=p.V-p.W;
+  var R0=p.V*p.E/P;return {Vg:Vg,R:Vg*p.E/P*3600,t:p.E/P*60,dR:(Vg*p.E/P-R0)/R0*100,R0:R0*3600};},
+tiles:[{k:'Vg',l:['السرعة بالنسبة للأرض','Ground speed'],u:'m/s',d:1},{k:'R',l:['المدى','Range'],u:'m',d:0},
+       {k:'R0',l:['المدى بلا ريح','Range with no wind'],u:'m',d:0},{k:'dR',l:['التغير','Change'],u:'%',d:1}],
+draw:function(g,p,r){
+  g.clear();
+  g.plot(function(V){return 3600*(V-p.W)*p.E/F.Pfwd(2,0.12,4,1.225,0.7,p.f,V);},3,30,null,null,
+    {xl:['السرعة في الهواء (م/ث)','airspeed (m/s)'],yl:['المدى على الأرض (متر)','ground range (m)'],mark:p.V,mlabel:r.R.toFixed(0)+' m',color:g.c.blue,fill:'rgba(99,179,237,.10)'});
+  g.arrow(g.W*0.2,g.H-30,g.W*0.2-Math.abs(p.W)*6,g.H-30,{color:g.c.warm,w:2,head:8});
+  g.text(g.W*0.24,g.H-30,p.W>=0?g.t(['ريح معاكسة','headwind']):g.t(['ريح خلفية','tailwind']),{align:'left',size:11.5,color:g.c.warm});
+},
+take:['ريح معاكسة {4} م/ث على سرعة {15} تخفض السرعة الأرضية إلى {11} م/ث، أي ربع المدى تقريبًا. الريح الخلفية بنفس القوة لا تعيد الربع نفسه.','A 4 m/s headwind at 15 m/s airspeed drops ground speed to 11 m/s, roughly a quarter of the range. The same tailwind does not give the quarter back.'],
+simp:['ريح أفقية ثابتة على كل الارتفاع، ولا حساب للانحراف ولا لزيادة القدرة بسبب الريح الجانبية.','A constant horizontal wind at all altitudes, with no crab angle and no extra power from crosswind.'],
+src:'Ground-speed and range relations for aircraft in wind; the asymmetry of headwind and tailwind is standard flight-planning practice (FAA PHAK ch. 16).'});

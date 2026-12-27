@@ -1,0 +1,27 @@
+S({id:29,cat:'energy',
+t:['عمر البطارية ودورات الشحن','Battery life across charge cycles'],
+cap:['السعة المتبقية مقابل عدد الدورات لعمق تفريغ مختلف.','Remaining capacity against cycle count at different depths of discharge.'],
+idea:['كل دورة تفريغ تستهلك جزءًا من عمر البطارية. التفريغ الكامل يستهلك أكثر بكثير من التفريغ الجزئي، والحرارة تسرّع التدهور. لهذا الطيران من {80} إلى {30} في المئة يطيل العمر أضعافًا.','Every discharge cycle uses part of the pack life. Full discharges cost far more than partial ones, and heat speeds decay. Flying from 80 to 30 percent lasts many more cycles.'],
+plain:["عمر البطارية مش بيتقاس بعدد المرات اللي تشحنها، بيتقاس بمجموع الشغل اللي طلع منها. تفريغة كاملة بتاكل من العمر أكتر بكتير من تفريغة جزئية، لأن الخلية بتتبهدل أكتر لما تنزل لجهد واطي، والحرارة بتسرّع التدهور. يعني نفس عدد الرحلات ممكن يبقى عمره ضعف عمره لو قطعت الرحلات لنصّين. تخيل ممحاة قلم: كل ما تضغط أقوى بتشيل أكتر، لكن الممحاة تخلص أسرع بكتير من الضغط الخفيف.\n\n«عمق التفريغ» هو نسبة السعة اللي سحبتها في الدورة الواحدة، فلو طيرت من {100} لـ {20} في المية يبقى العمق {80} في المية. و«السعة المتبقية» هي اللي الحزمة بتشيله بعد عدد الدورات، وأقل من {80} في المية معناه إنها بقت ضعيفة للطيران الجدي.\n\nعلى الشاشة: عمق تفريغ {80} في المية و{300} دورة وحرارة {25} درجة. السعة المتبقية {95} في المية، ولو كانت الدورات بتفريغ كامل تبقى {93} في المية. عدد الدورات لحد {80} في المية من السعة بيطلع حوالي {1300} دورة، ومضاعف العمر {1.4}. جرّب تنزّل العمق لـ {30} في المية: عدد الدورات لحد {80} في المية يطلع لحوالي {6700}، يعني عمر أطول بخمس مرات تقريبًا.\n\nالفايدة خارج الدرس إن الرقم ده هو الفرق بين بطارية بتعيش سنة وبطارية بتعيش سنتين بنفس الاستخدام. وشركات التصوير بتحسبه بالفلوس: حزم أكتر بتشتغل في نطاق ضيق أرخص على المدى الطويل من حزمة واحدة بتتفصل كل مرة."," Battery life is not counted in how many times you charge it, it is counted in how much work came out. A full discharge uses far more life than a partial one, because the cell is stressed harder when pushed to a low voltage, and heat speeds the decay. So the same number of flights can last twice as long if you split them in two. Picture a pencil eraser: pressing harder removes more, but the eraser is gone much sooner than with a light touch.\n\nDepth of discharge is the share of capacity taken in one cycle, so flying from 100 to 20 percent is a depth of 80 percent. Remaining capacity is what the pack still holds after a number of cycles, and below 80 percent it is weak for serious flying.\n\nOn the screen: depth of discharge 80 percent, 300 cycles, 25 degrees. Remaining capacity is 95 percent, and if every cycle had been a full discharge it would be 93 percent. Cycles to 80 percent capacity come out near 1300, and the life multiplier is 1.4. Set the depth to 30 percent and cycles to 80 percent capacity jump to about 6700, roughly five times the life.\n\nWhy it matters outside the classroom: this is the difference between a pack that lasts a year and one that lasts two on the same use. Filming companies count it in money: more packs worked in a narrow band is cheaper in the long run than one pack hammered to empty every time."],
+eq:'C(n) = C0 · (1 − a·n·(DoD)^k)\nمعامل التدهور يزيد مع الحرارة',
+legend:'n cycles · DoD depth of discharge 0–1 · a and k empirical',
+params:[{k:'DoD',l:['عمق التفريغ','Depth of discharge'],u:'%',min:20,max:100,step:5,def:80},
+        {k:'n',l:['عدد الدورات','Cycles flown'],u:'',min:0,max:1000,step:10,def:300},
+        {k:'T',l:['حرارة التشغيل','Operating temperature'],u:'°C',min:5,max:45,step:1,def:25}],
+calc:function(p){var d=p.DoD/100, a=2.2e-4*Math.pow(1+Math.max(0,p.T-25)*0.03,2), k=1.6;
+  var f=1-a*p.n*Math.pow(d,k), f0=1-a*p.n;
+  return {cap:Math.max(0.4,f)*100,full:Math.max(0.4,f0)*100,cyclesTo80:Math.round(0.2/(a*Math.pow(d,k))),gain:(Math.pow(1/d,k))};},
+tiles:[{k:'cap',l:['السعة المتبقية','Capacity left'],u:'%',d:1},{k:'full',l:['لو كان التفريغ كاملًا','If cycles were full'],u:'%',d:1},
+       {k:'cyclesTo80',l:['دورات حتى 80%','Cycles to 80 percent'],u:'',d:0},{k:'gain',l:['مضاعف العمر','Life multiplier'],u:'×',d:1}],
+draw:function(g,p,r){
+  g.clear();
+  function f(DoD,n){var d=DoD/100,a=2.2e-4*Math.pow(1+Math.max(0,p.T-25)*0.03,2);return Math.max(0.4,1-a*n*Math.pow(d,1.6))*100;}
+  g.chart({x:{min:0,max:1000,label:g.t(['عدد الدورات','cycles'])},y:{min:50,max:100,label:g.t(['السعة (%)','capacity (%)'])},
+    series:[{pts:Array.from({length:60},function(_,i){var n=1000*i/59;return [n,f(100,n)];}),color:g.c.red,dash:[5,4]},
+            {pts:Array.from({length:60},function(_,i){var n=1000*i/59;return [n,f(p.DoD,n)];}),color:g.c.ok}],
+    marks:[{x:p.n,y:f(p.DoD,p.n),color:g.c.warm,label:f(p.DoD,p.n).toFixed(0)+'%',dy:-14}],
+    legend:[{label:g.t(['تفريغ كامل','full discharge']),color:g.c.red,dash:[5,4]},{label:g.t(['تفريغ جزئي','partial discharge']),color:g.c.ok}]});
+},
+take:['التفريغ إلى {80} في المئة يقصر عمر الحزمة إلى نحو خُمس ما لو كان التفريغ إلى {30} في المئة. الحرارة {10} درجات فوق {25} تزيد التدهور بنحو {70} في المئة.','Discharging to 80 percent cuts pack life to about a fifth of what 30 percent gives. Ten degrees above 25 C speeds decay by roughly 70 percent.'],
+simp:['نموذج تدهور تجريبي بسيط بلا تفاعلات كيميائية مفصلة ولا تأثير الشحن السريع ولا التخزين الطويل.','A simple empirical decay model with no detailed chemistry, no fast-charge effect and no long-term storage effect.'],
+src:'Li-ion cycle-life behaviour (capacity to 80 percent of initial) from cell datasheet cycling data; the DoD exponent is representative, not a universal constant.'});

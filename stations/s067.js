@@ -1,0 +1,24 @@
+S({id:67,cat:'link',
+t:['RSSI والحساسية: متى تنقطع الإشارة','RSSI and sensitivity: when the link drops'],
+cap:['مستوى الإشارة المستقبلة مقابل المسافة، مع حدود الحساسية.','Received signal level against distance, with sensitivity thresholds.'],
+idea:['المستقبل يعمل حتى مستوى معين، وبعده يبدأ فقد الحزم. الإشارة القوية لا تعني وصلة سليمة إن كان التداخل عاليًا، ولهذا يُقاس الهامش لا المستوى وحده.','A receiver works down to a threshold, below which packets start dropping. A strong signal does not mean a healthy link if interference is high, which is why margin matters more than level.'],
+plain:["الإشارة اللي بتوصل للطيارة بتتقاس بمستوى اسمه RSSI، وهو رقم بالسالب: كل ما يقرب من الصفر يبقى الإشارة أقوى. المستقبل بيفضل شغال لحد مستوى معين اسمه الحساسية، وبعده بتبدأ الحزم تضيع، والصورة تتقطع. المهم مش المستوى لوحده، المهم الفرق بينه وبين الحساسية، لأن ده الهامش اللي بيغطي أي ظرف مفاجئ. تخيل إنك بتمشي على طول حبل: مش المهم إنت فين، المهم إنت بعيد قد إيه عن الحرف.\n\n«مستوى الإشارة» بيتحسب من قدرة الإرسال والكسب والفقد. و«الحساسية» هي أضعف مستوى المستقبل بيفك عنده الإشارة. والقاعدة العملية إن هامش {10} ديسيبل بيدي وصلة مستقرة، وأقل من كده بيبقى في خطر.\n\nعلى الشاشة المسافة {4} كيلومترات وقدرة {20} ديسيبل ميلي واط وحساسية {−95}. الفقد {112.1}، فالمستوى = {20 + 6 − 112.1} = {−86.1} ديسيبل ميلي واط. والهامش = {−86.1 + 95} = {8.9} ديسيبل، أي تحت العشرة، فالحالة {0}. ومسافة الهامش المريح {3.5} كيلومتر. جرّب تنزّل المسافة لـ {2}: الهامش يطلع لحوالي {14} ديسيبل.\n\nالفايدة خارج الدرس إن الرقم ده هو اللي بيحميك من الانقطاع المفاجئ. الإشارة مش بتنقطع بالتدريج اللي إنت متوقعه: بتفضل كويسة وبعدين تقع، والحزم بتضيع بسرعة عند الهامش الصغير. عشان كده الطيار بيبص على الهامش مش على «شريط الإشارة» اللي في التطبيق."," The signal reaching the aircraft is measured as a level called RSSI, a negative number: the closer to zero the stronger. The receiver keeps working down to a level called sensitivity, below which packets start dropping and the video breaks up. What matters is not the level alone but the gap between it and the sensitivity, because that gap is the margin covering any sudden change. Picture walking along a rope: where you are matters less than how far you are from the edge.\n\nSignal level comes from transmit power plus gain minus path loss. Sensitivity is the weakest level the receiver can decode. The practical rule is that a 10 dB margin gives a stable link, and less than that is risky.\n\nOn the screen distance is 4 kilometres, power 20 dBm and sensitivity minus 95. Path loss is 112.1, so the level is 20 plus 6 minus 112.1, which is minus 86.1 dBm. The margin is minus 86.1 plus 95, which is 8.9 dB, below ten, so the state is 0. The distance for a comfortable margin is 3.5 kilometres. Drop the distance to 2 and the margin rises to about 14 dB.\n\nWhy it matters outside the classroom: this protects you from sudden loss of link. Signal does not fade gradually as you expect: it stays fine and then collapses, and packets drop fast once the margin is thin. That is why a pilot watches the margin rather than the signal bars in the app."],
+eq:'RSSI = P_tx + G − FSPL\nحزم مفقودة عندما RSSI < S + 10',
+legend:'S sensitivity dBm · 10 dB margin for reliable packets',
+params:[{k:'d',l:['المسافة','Distance'],u:'km',min:0.1,max:20,step:0.1,def:4,d:1},
+        {k:'P',l:['قدرة الإرسال','Transmit power'],u:'dBm',min:10,max:30,step:1,def:20},
+        {k:'S',l:['الحساسية','Sensitivity'],u:'dBm',min:-110,max:-85,step:1,def:-95}],
+calc:function(p){var R=p.P+6-F.fspl(p.d,2400), m=R-p.S;
+  var lim=Math.pow(10,(p.P+6-p.S-10-32.44-20*Math.log10(2400))/20);
+  return {R:R,m:m,lim:lim,ok:m>10?1:0};},
+tiles:[{k:'R',l:['مستوى الإشارة','Signal level'],u:'dBm',d:1},{k:'m',l:['الهامش','Margin'],u:'dB',d:1},
+       {k:'lim',l:['مسافة الهامش 10 ديسيبل','Distance at 10 dB margin'],u:'km',d:2},{k:'ok',l:['الحالة','State'],u:'',d:0,fmt:'text'}],
+draw:function(g,p,r){
+  g.clear();
+  g.plot(function(d){return p.P+6-F.fspl(d,2400);},0.1,20,null,null,
+    {xl:['المسافة (كم)','distance (km)'],yl:['مستوى الإشارة (dBm)','signal level (dBm)'],mark:p.d,mlabel:r.R.toFixed(0)+' dBm',color:g.c.blue,fill:'rgba(99,179,237,.10)',
+     marks:[{y:p.S,color:g.c.red,label:g.t(['الحساسية','sensitivity']),dy:-8},{y:p.S+10,color:g.c.warm,label:g.t(['هامش 10','margin 10']),dy:-8}]});
+},
+take:['على {4} كيلومترات يصل المستوى إلى {−86} ديسيبل ميلي وات. الحساسية {−95}، فالهامش {8.9} ديسيبل، أي تحت حد العشرة، وهذا حد الخطر.','At 4 km the level is about -86 dBm. With -95 sensitivity the margin is 8.9 dB, below the 10 dB guide, which is the danger zone.'],
+simp:['فقد في الفضاء الحر فقط، ولا حساب للتداخل ولا لتعدد المسارات ولا لامتصاص الأجسام.','Free-space loss only, ignoring interference, multipath and absorption.'],
+src:'Link budget and sensitivity thresholds as used in UAV telemetry radio datasheets (e.g. SiK radio and similar 2.4 GHz modules).'});

@@ -1,0 +1,25 @@
+S({id:34,cat:'range',
+t:['هل تكفي البطارية للعودة؟','Will the battery get you home?'],
+cap:['الطاقة المتبقية مقابل المسافة للقاعدة، مع خط الاحتياطي.','Energy left against distance home, with the reserve line.'],
+idea:['قرار العودة يُتخذ بالطاقة لا بالمسافة فقط. لو كانت الريح معاكسة في العودة، تحتاج طاقة أكبر لنفس المسافة. القاعدة العملية: ابدأ العودة قبل أن تصل الطاقة إلى ضعف الاحتياطي.','The return decision is about energy, not distance alone. With a headwind home you need more energy for the same distance. The rule of thumb: turn back before energy reaches twice the reserve.'],
+plain:["قرار الرجوع مش قرار إحساس، هو قرار حساب. عندك كمية طاقة معروفة، وعندك مسافة معروفة للقاعدة، وعندك سرعة هواء ثابتة تقريبًا، فتقدر تحسب الطاقة اللي محتاجها للرجوع. لو الطاقة المتاحة أقل من المطلوب، القرار لازم يبقى الرجوع فورًا، حتى لو لسه فيه شحن على الشاشة. تخيل إنك في مشوار بالعربية وشايف لمبة البنزين: مش بتستنى اللمبة تنور، إنت بتحسب إنت محتاج كام للرجوع وبتقرر قبل كده.\n\n«الطاقة اللازمة للعودة» هي المسافة مضروبة في القدرة مقسومة على السرعة الأرضية. و«الاحتياطي» هو نسبة من الطاقة بتفضل محجوزة للطوارئ، وعادة بين {15} و{25} في المية. والقرار هنا بيقول «ارجع» أو «كمّل» حسب المقارنة.\n\nعلى الشاشة المسافة للقاعدة {2000} متر، والطاقة المتبقية {45} في المية من {74} واط-ساعة، أي {33.3} واط-ساعة. وريح معاكسة {3} متر في الثانية بتخلي السرعة الأرضية {12}، فالقدرة {553} واط، والطاقة اللازمة للعودة = {2000 × 553 ÷ 3600 ÷ 12} = {25.6} واط-ساعة. الفارق {7.7} واط-ساعة فقط. جرّب تزوّد المسافة لـ {2600} متر: الفارق يقرب من الصفر.\n\nالفايدة خارج الدرس إن الرقم ده هو الفرق بين حادثة وتقرير عادي. الطيار اللي بيحسب بيفضل عنده احتياطي للريح وللهبوط وللانتظار، واللي بيعتمد على إحساسه بيكتشف إنه مش لاحق وهو في الهوا، وساعتها الاختيارات كلها وحشة."," The decision to turn back is not a feeling, it is arithmetic. You have a known amount of energy, a known distance home, and a roughly constant airspeed, so you can compute the energy the return needs. If available energy is below that, the decision is to turn back now, even if the display still shows charge. Picture driving with a low fuel light: you do not wait for the light, you work out what the return costs and decide before it comes on.\n\nEnergy needed home is distance times power divided by ground speed. The reserve is a share of the pack held for emergencies, usually 15 to 25 percent. The decision here says turn back or continue, based on that comparison.\n\nOn the screen the distance home is 2000 metres and 45 percent of a 74 watt-hour pack remains, which is 33.3 watt-hours. A 3 metre per second headwind makes ground speed 12, so power is 553 watts, and the energy needed home is 2000 times 553, divided by 3600, divided by 12, about 25.6 watt-hours. The margin is only 7.7 watt-hours. Raise the distance to 2600 metres and the margin approaches zero.\n\nWhy it matters outside the classroom: this is the difference between an incident report and an accident report. A pilot who computes keeps a reserve for wind, for landing and for holding, while one who trusts a feeling discovers mid-air that they will not make it, when every option left is bad."],
+eq:'E_need = d · P(V) / V\nE_left = E_used_frac · E_total',
+legend:'d distance home [m] · reserve typically 20 percent of pack',
+params:[{k:'d',l:['المسافة للقاعدة','Distance home'],u:'m',min:100,max:8000,step:100,def:2000},
+        {k:'E',l:['طاقة الحزمة','Pack energy'],u:'Wh',min:20,max:500,step:10,def:74},
+        {k:'left',l:['الطاقة المتبقية','Energy left'],u:'%',min:5,max:100,step:5,def:45},
+        {k:'W',l:['ريح العودة (معاكسة)','Headwind home'],u:'m/s',min:0,max:10,step:0.5,def:3,d:1}],
+calc:function(p){var P=F.Pfwd(2,0.12,4,1.225,0.7,0.03,15),Vg=15-p.W;
+  var need=p.d*P/3600/Vg, have=p.E*p.left/100;
+  return {need:need,have:have,ok:have>need?1:0,margin:have-need,reserve:p.E*0.2,usable:p.d?p.d*P/3600/Vg:0};},
+tiles:[{k:'need',l:['الطاقة اللازمة للعودة','Energy needed home'],u:'Wh',d:1},{k:'have',l:['الطاقة المتاحة','Energy available'],u:'Wh',d:1},
+       {k:'margin',l:['الفارق','Margin'],u:'Wh',d:1},{k:'ok',l:['القرار','Decision'],u:'',d:0,fmt:'text'}],
+draw:function(g,p,r){
+  g.clear();
+  g.plot(function(d){return d*F.Pfwd(2,0.12,4,1.225,0.7,0.03,15)/3600/Math.max(1,15-p.W);},100,8000,0,Math.max(r.have*1.2,r.need*1.2),
+    {xl:['المسافة للقاعدة (متر)','distance home (m)'],yl:['الطاقة اللازمة (واط-ساعة)','energy needed (Wh)'],mark:p.d,mlabel:r.need.toFixed(1)+' Wh',color:g.c.warm,fill:'rgba(246,173,85,.10)',
+     marks:[{y:r.have,color:g.c.ok,label:g.t(['المتاح','available']),dy:-6}]});
+},
+take:['بطاقة {45} في المئة على مسافة {2000} متر مع ريح معاكسة {3} م/ث، تصل للقاعدة بفارق ضيق. لو زادت المسافة {30} في المئة لن تكفي.','At 45 percent energy over 2000 m home with a 3 m/s headwind the margin is thin. Thirty percent more distance and it does not make it.'],
+simp:['سرعة وارتفاع ثابتان في العودة، والريح ثابتة، ولا حساب لصعود أو مناورة.','Constant speed and altitude on the way home, steady wind, with no climb or manoeuvre allowance.'],
+src:'Return-to-home energy planning from the power curve; 20 percent reserve is common operator practice and appears in several UAV operating manuals.'});

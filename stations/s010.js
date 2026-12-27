@@ -1,0 +1,29 @@
+S({id:10,cat:'flight',
+t:['القدرة الزائدة ومعدل الصعود','Excess power and climb rate'],
+cap:['معدل الصعود مقابل القدرة المتاحة؛ خط القدرة اللازمة للتحويم عند الطائرة.','Climb rate against available power; the line marks the power needed to hover.'],
+idea:['معدل الصعود ليس خاصية سحرية: هو القدرة الزائدة بعد التحويم مقسومة على الوزن. طائرة ثقيلة بنفس المحركات تصعد أبطأ، وفي الارتفاع العالي تقل القدرة المتاحة ويزيد المطلوب فتضيق المسافة بينهما.','Climb rate is not magic: it is the power left after hovering, divided by weight. A heavier craft with the same motors climbs slower, and at altitude the available power falls while the needed power rises, so the gap narrows.'],
+plain:["عشان الطيارة تصعد، مش كفاية إن الموتور يشتغل بأقصى قوة، لازم يفضل عندها فايض بعد ما تدفع ثمن التحويم. القدرة المتاحة هي أقصى حاجة الموتور يقدر يديها، وقدرة التحويم هي اللي بتتصرف عشان تفضل واقف في الهوا. الفرق بينهم هو اللي بيرفع الطيارة، ومقسوم على الوزن بيدينا معدل الصعود بالأمتار في الثانية. تخيل حد بيعمل عقلة على عمود: أول حاجة لازم يشيل وزنه كله، وأي قوة زيادة بعد كده هي اللي تطلّعه لفوق. مفيش قوة زيادة، مفيش صعود، حتى لو عضلاته بتشتغل بأقصى ما عندها.\n\n«معدل الصعود» سرعة الارتفاع. و«الهامش» هنا نسبة القدرة المتاحة لقدرة التحويم، ولو النسبة دي قريبة من {1} معناها الطيارة على الحد، أي حركة هوا أو حرارة زيادة هتخليها تنزل.\n\nعلى الشاشة الكتلة {2} كيلوجرام والقدرة المتاحة {400} واط ومعامل الجدارة {0.7}. قدرة التحويم = {19.61} أُس {1.5} مقسومة على {0.7 × جذر (2 × 1.225 × 0.181)} = {186} واط، وده أول مربع. القدرة الزائدة = {400 − 186} = {214} واط، ومعدل الصعود = {214 ÷ 19.61} = {10.9} متر في الثانية، والهامش {2.15} ضعف. جرّب تنزّل القدرة المتاحة لـ {200} واط: الصعود يبقى {0.7} متر في الثانية بس، ولو نزلت لـ {186} الصعود يبقى صفر.\n\nالفايدة خارج الدرس إن الرقم ده هو اللي بيحدد هل الطيارة تقدر تشيل حمل إضافي ولا لأ، وهل تقدر تطلع من مكان ضيق بسرعة. وهو كمان اللي بيشرح ليه الأداء بيضعف في الجو الحار وعلى الارتفاعات العالية، لأن القدرة المتاحة بتنزل والمطلوب بيزيد في نفس الوقت."," For a drone to climb it is not enough that the motor runs at full power. It has to have something left over after paying for the hover. Available power is the most the motors can deliver, hover power is what staying in the air costs, and the difference is what actually lifts the aircraft. Divide that difference by the weight and you get climb rate in metres per second. Picture someone doing a pull-up on a bar: first they have to hold their whole body weight, and only the effort beyond that lifts them higher. No surplus effort, no climb, even at maximum effort.\n\nClimb rate is how fast the aircraft gains height. The margin here is available power divided by hover power, and a margin close to 1 means the aircraft is at its limit, where a gust or a warm day will bring it down.\n\nOn the screen mass is 2 kg, available power 400 watts and figure of merit 0.7. Hover power is 19.61 to the power 1.5 divided by 0.7 times the square root of twice 1.225 times 0.181, about 186 watts, the first tile. Excess power is 400 minus 186, about 214 watts, so climb rate is 214 divided by 19.61, about 10.9 metres per second, and the margin is 2.15 times. Drop available power to 200 watts and the climb falls to about 0.7 metres per second; drop it to 186 and the climb is zero.\n\nWhy it matters outside the classroom: this number decides whether the aircraft can carry extra load and whether it can climb out of a tight spot quickly. It also explains why performance sags in hot weather and at altitude, because available power falls while the demand rises at the same time."],
+eq:'P_hover = T^(3/2) / (FM·sqrt(2·ρ·A))\nv_climb = (P_avail − P_hover) / (m·g)',
+legend:'P_avail electrical power available at the rotors after losses [W]',
+params:[{k:'m',l:['الكتلة','Mass'],u:'kg',min:0.3,max:25,step:0.1,def:2.0},
+        {k:'R',l:['نصف قطر المروحة','Rotor radius'],u:'m',min:0.08,max:0.7,step:0.01,def:0.12,d:2},
+        {k:'P',l:['القدرة المتاحة','Available power'],u:'W',min:50,max:3000,step:10,def:400},
+        {k:'FM',l:['معامل الجدارة','Figure of merit'],u:'',min:0.45,max:0.85,step:0.01,def:0.7,d:2}],
+calc:function(p){var T=p.m*9.80665,A=4*Math.PI*p.R*p.R,Ph=Math.pow(T,1.5)/(p.FM*Math.sqrt(2*1.225*A));
+  var ex=p.P-Ph;return {Ph:Ph,ex:ex,vc:ex/(p.m*9.80665),margin:p.P/Ph};},
+tiles:[{k:'Ph',l:['قدرة التحويم','Hover power'],u:'W',d:1},{k:'ex',l:['القدرة الزائدة','Excess power'],u:'W',d:1},
+       {k:'vc',l:['معدل الصعود','Climb rate'],u:'m/s',d:2},{k:'margin',l:['القدرة ÷ التحويم','Power ÷ hover'],u:'×',d:2}],
+draw:function(g,p,r){
+  g.clear();
+  function vc(P){var T=p.m*9.80665,A=4*Math.PI*p.R*p.R,Ph=Math.pow(T,1.5)/(p.FM*Math.sqrt(2*1.225*A));return (P-Ph)/(p.m*9.80665);}
+  var ymin=Math.min(-5,vc(50)), ymax=Math.max(12,vc(3000));
+  g.chart({x:{min:50,max:3000,label:g.t(['القدرة المتاحة (واط)','available power (W)']),xd:0},
+    y:{min:ymin,max:ymax,label:g.t(['معدل الصعود (م/ث)','climb rate (m/s)'])},
+    series:[{pts:Array.from({length:80},function(_,i){var P=50+2950*i/79;return [P,vc(P)];}),color:g.c.acc}],
+    marks:[{x:p.P,y:r.vc,color:g.c.warm,label:r.vc.toFixed(1)+' m/s',dy:-14},{y:0,color:g.c.dim}]});
+  g.tag(g.W-18,24,g.t(['قدرة التحويم','hover power'])+' '+r.Ph.toFixed(0)+' W',{align:'right',size:11.5,fill:'rgba(99,179,237,.12)',stroke:'rgba(99,179,237,.45)',color:g.c.blue});
+},
+take:['طائرة تحتاج {400} واط للتحويم ولا يتاح لها إلا {400} واط لا تصعد إطلاقًا. الصعود يبدأ من القدرة الزائدة لا من دفع أعلى.','An aircraft that needs 400 W to hover and has only 400 W available does not climb at all. Climb starts from excess power, not from more thrust.'],
+simp:['كل القدرة الزائدة تتحول إلى صعود، بلا فقد إضافي في المروحة عند الصعود ولا تغير في كفاءة المحرك مع الحمل.','All excess power becomes climb, with no extra rotor loss in the climb and no change in motor efficiency with load.'],
+src:'FAA PHAK ch. 5 (performance) and ch. 4 (excess power); hover power from Leishman section 2.3.',
+});
